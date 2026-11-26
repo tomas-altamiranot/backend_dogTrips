@@ -1,5 +1,6 @@
 const asyncHandler = require('express-async-handler')
 const Mascota = require('../models/mascotaModel')
+const { validarPesoMascota, PESO_MINIMO, PESO_MAXIMO } = require('../utils/validaciones')
 
 const getMascotas = asyncHandler(async (req, res) => {
     let mascotas;
@@ -15,6 +16,10 @@ const setMascota = asyncHandler(async (req, res) => {
     if (!req.body.nombre) {
         res.status(400)
         throw new Error('Por favor teclea el nombre de la mascota')
+    }
+    if (!validarPesoMascota(req.body.peso)) {
+        res.status(400)
+        throw new Error(`El peso debe ser un número entre ${PESO_MINIMO} y ${PESO_MAXIMO} kg`)
     }
     const mascota = await Mascota.create({
         ...req.body,
